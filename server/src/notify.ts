@@ -300,6 +300,35 @@ export async function recordNotification(
   ]);
 }
 
+/** These feed items were stored as already formatted English. Translate only known system
+ * templates on read; leave callers' text, chore names and saved records unchanged. */
+export function localizeLegacyFeed<T extends { source: string | null; kind: string; title: string; body: string | null }>(row: T, lang: Lang): T {
+  if (lang !== 'pt' || row.source !== 'system') return row;
+  const { t, tn } = words(lang);
+  if (row.kind === 'chore') {
+    const match = /^(\d+) chores? left today$/.exec(row.title);
+    if (match) return { ...row, title: tn(Number(match[1]), '{n} chore left today', '{n} chores left today') };
+  }
+  if (row.kind === 'summary' && row.title === 'Today') {
+    const body = row.body?.replace(/^(\d+) events?(?: · (\d+) chores?)?(?=$| — |\n)/, (_counts, events: string, chores?: string) =>
+      [tn(Number(events), '{n} event', '{n} events'), ...(chores === undefined ? [] : [tn(Number(chores), '{n} chore', '{n} chores')])].join(' · ')) ?? null;
+    return { ...row, title: t('Today'), body };
+  }
+  if (row.kind === 'privacy' && row.body) {
+    const match = /^(?:A (kid|grown-up)'s device\. )?It opens (.+)'s journal, private entries too\.$/s.exec(row.body);
+    if (match) {
+      const [, prefix, name] = match;
+      const suffix = ` now belongs to ${name}`;
+      if (!row.title.endsWith(suffix)) return row;
+      const device = row.title.slice(0, -suffix.length);
+      const what = prefix === 'kid' ? t("A kid's device.") : prefix ? t("A grown-up's device.") : '';
+      const body = [what, t("It opens {name}'s journal, private entries too.", { name })].filter(Boolean).join(' ');
+      return { ...row, title: t('{device} now belongs to {name}', { device, name }), body };
+    }
+  }
+  return row;
+}
+
 /** The privacy note to a member when a device (a kid's device, a parent's phone, the app) now
  * belongs to them: it can read their private journal (routes/journal.ts), so that never changes
  * silently. Shown only on their own devices (routes/push.ts feedFilter); callers also write the

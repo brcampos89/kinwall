@@ -12,10 +12,10 @@ import { GatewayInput, gatewayAad, verifyGateway } from '../push-gateway.ts';
 import type { Context } from 'hono';
 import { decrypt, encrypt } from '../crypto.ts';
 import { readFeatures } from './settings.ts';
-import { DEFAULT_PUSH_PREFS, MED_LATE, openNote, pushToMembers, recordNotification } from '../notify.ts';
+import { DEFAULT_PUSH_PREFS, MED_LATE, openNote, localizeLegacyFeed, pushToMembers, recordNotification } from '../notify.ts';
 import { medicationFeedFilter } from './medications.ts';
 import { NativePushStatusSchema, ErrorSchema, NotificationSchema, NotifyInputSchema, PushSubscriptionInputSchema, PushSubscriptionPatchSchema, PushSubscriptionSchema } from '../schemas.ts';
-import { wordsFor } from '../i18n.ts';
+import { requestLang, wordsFor } from '../i18n.ts';
 
 export const pushRoutes = createRouter();
 
@@ -421,9 +421,9 @@ pushRoutes.openapi(
       if (batch.length < limit) break;
     }
     results.splice(limit);
-    const rm = await remover(c);
+    const [rm, lang] = await Promise.all([remover(c), requestLang(c)]);
     return c.json(
-      results.map((r) => ({ id: r.id, at: r.at, kind: r.kind as z.infer<typeof NotificationSchema>['kind'], title: r.title, body: r.body, url: r.url, memberIds: parseMemberIds(r.member_ids), source: r.source, removable: mayRemove(rm, r.kind, parseMemberIds(r.member_ids), r.at) })),
+      results.map((row) => localizeLegacyFeed(row, lang)).map((r) => ({ id: r.id, at: r.at, kind: r.kind as z.infer<typeof NotificationSchema>['kind'], title: r.title, body: r.body, url: r.url, memberIds: parseMemberIds(r.member_ids), source: r.source, removable: mayRemove(rm, r.kind, parseMemberIds(r.member_ids), r.at) })),
       200,
     );
   },

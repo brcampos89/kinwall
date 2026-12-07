@@ -50,7 +50,7 @@ export function words(lang: Lang) {
   /** A count: `one` or `other` by the language's plural rules, with {n} formatted for it. */
   const tn = (n: number, one: string, other: string, vars?: Vars): string => {
     const all = { n: n.toLocaleString(locale), ...vars };
-    const form = rules.select(n);
+    const form = lang === 'pt' && n === 0 ? 'other' : rules.select(n);
     const extra = dict?.[`${other}#${form}`];
     return extra ? fill(extra, all) : t(form === 'one' ? one : other, all);
   };

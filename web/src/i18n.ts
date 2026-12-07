@@ -113,7 +113,7 @@ export const tc = (context: string, text: string, vars?: Vars): string =>
 /** A count: `one` or `other` by the language's plural rules, with {n} formatted for it. */
 export function tn(n: number, one: string, other: string, vars?: Vars): string {
   const all = { n: n.toLocaleString(intlLocale()), ...vars }
-  const form = plurals.select(n)
+  const form = current === 'pt' && n === 0 ? 'other' : plurals.select(n)
   const extra = dict?.[`${other}#${form}`]
   return extra ? fill(extra, all) : t(form === 'one' ? one : other, all)
 }

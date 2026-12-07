@@ -1380,3 +1380,18 @@ test('daily summaries share reads across recipients while keeping filters, langu
     assert.deepEqual(reads, { meals: 1, goals: 1, calendarLookups: 0 });
   } finally { push.restore(); }
 });
+
+test('feed: a pt-BR device gets old English system summaries translated, without rewriting the household row', async () => {
+  const env = makeEnv();
+  const request = makeApp(env);
+  await recordNotification(env.DB, { kind: 'summary', title: 'Today', body: '0 events · 2 chores', source: 'system' });
+  const pt = await request('/api/notifications', { headers: { 'Accept-Language': 'pt-BR' } });
+  assert.equal(pt.status, 200);
+  const [translated] = await pt.json() as { title: string; body: string }[];
+  assert.equal(translated.title, 'Hoje');
+  assert.equal(translated.body, '0 eventos · 2 tarefas');
+  const en = await request('/api/notifications', { headers: { 'Accept-Language': 'en' } });
+  const [original] = await en.json() as { title: string; body: string }[];
+  assert.equal(original.title, 'Today');
+  assert.equal(original.body, '0 events · 2 chores');
+});
