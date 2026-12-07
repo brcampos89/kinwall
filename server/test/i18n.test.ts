@@ -10,7 +10,10 @@ test('headerLang: the first language Kinwall comes in, by q; else null', () => {
   assert.equal(headerLang('de'), 'de');
   assert.equal(headerLang('de-AT,en;q=0.5'), 'de');
   assert.equal(headerLang('fr-FR, en-US;q=0.8, de;q=0.9'), 'fr');
-  assert.equal(headerLang('it, pt'), null);
+  assert.equal(headerLang('it, fi'), null);
+  assert.equal(headerLang('pt-BR,en;q=0.8'), 'pt');
+  assert.equal(words('pt').locale, 'pt-BR');
+  assert.equal(words('pt').tn(2, '{n} chore', '{n} chores'), '2 tarefas');
   assert.equal(headerLang('de;q=0, en'), 'en');
   assert.equal(headerLang(undefined), null);
 });

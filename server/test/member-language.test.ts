@@ -113,7 +113,7 @@ test('currency: USD until a parent picks an ISO 4217 code', async () => {
   assert.equal((await t.req('/api/settings', 'PATCH', { currency: 'euro' })).status, 400);
 });
 
-for (const language of ['fr', 'es'] as const) {
+for (const language of ['fr', 'es', 'pt'] as const) {
   test(`${language}: family and member choices persist through API and export/import`, async () => {
     const t = await setup();
     assert.equal((await t.req('/api/settings', 'PATCH', { language })).status, 200);
