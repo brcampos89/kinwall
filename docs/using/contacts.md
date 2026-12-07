@@ -5,6 +5,7 @@ Kinwall's Contacts directory stores people, services, organizations, and places 
 An admin can turn off **Contacts** in **Settings → General** (tap **Change** under **Features**). The Contacts tab is hidden, contacts are kept, and the contacts API keeps answering. See [Features](../settings/general.md#features).
 
 Contacts support multiple categories, tags, phone numbers (each with an optional [phone menu](#phone-menus)), email addresses, websites and app links, postal addresses, relationships, associated household members, service hours, service areas, an emergency flag, favorites, and wall visibility. Built-in categories include Emergency services, Medical, Veterinary, Childcare, Family, Friends, Neighbors, School, Work, Home services, Transportation, Organizations, and Other. Households can add custom categories.
+The app displays unrenamed built-in categories in the current language. Custom and renamed categories keep their saved names.
 
 ## Finding a contact
 

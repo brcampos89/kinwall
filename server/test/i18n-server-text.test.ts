@@ -67,3 +67,10 @@ test("errors: the screen's language, else the family's; MCP's English stays", as
   assert.equal(await get(), translateStored('de', 'error', english), "no header: the family's German");
   assert.equal(await get('en'), english);
 });
+
+test('PT-BR school reminders distinguish the bus from a grown-up picking up', () => {
+  const { t } = words('pt');
+  assert.equal(t('🚌 Early release: bus drop-off at {time}', { time: '11:00' }), '🚌 Saída mais cedo: chegada do ônibus às 11:00');
+  assert.equal(t('Early release: pickup at {time}', { time: '11:00' }), 'Saída mais cedo: buscar na escola às 11:00');
+  assert.equal(t('Time to pick up {names}.', { names: 'Ana e Leo' }), 'Hora de buscar Ana e Leo.');
+});

@@ -1452,7 +1452,6 @@
   "Assign to": "Attribuer à",
   "Associated household members": "Membres du foyer associés",
   "at": "à",
-  "At": "À",
   "At {list} min": "À {list} min",
   "At {time}": "À {time}",
   "at {times} min": "à {times} min",
@@ -6656,5 +6655,6 @@
   "ZIP code": "Code postal",
   "Zoom": "Zoom",
   "Zoom in": "Agrandir",
-  "Zoom out": "Réduire le zoom"
+  "Zoom out": "Réduire le zoom",
+  "school|At": "À"
 }

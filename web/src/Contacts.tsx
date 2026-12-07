@@ -9,7 +9,7 @@ import { hashPath, hashQuery } from './hashQuery.ts'
 import { CONTACTS_SHARED_EVENT, takeSharedContacts } from './native.ts'
 import PickField, { Choose, PickSwatch, type PickOption } from './PickField.tsx'
 import type { Member } from './types.ts'
-import { activeContactFilters, applyContactTemplate, CONTACT_TEMPLATES, contactDate, contactFilterSummary, contactLabel, labelText, CONTACT_KIND_LABELS, CONTACT_SHOW_LABELS, CONTACT_SORT_LABELS, DEFAULT_CONTACT_FILTERS, emptyContact, formatAddress, reviewCandidates,
+import { activeContactFilters, applyContactTemplate, contactCategoryLabel, CONTACT_TEMPLATES, contactDate, contactFilterSummary, contactLabel, labelText, CONTACT_KIND_LABELS, CONTACT_SHOW_LABELS, CONTACT_SORT_LABELS, DEFAULT_CONTACT_FILTERS, emptyContact, formatAddress, reviewCandidates,
   type Contact, type ContactFilters, type ContactAddress, type ContactInput, type ContactMethod, type ImportCandidate, type ImportDecision } from './contact-types.ts'
 import type { ContactCategory } from './contact-types.ts'
 import './contacts.css'
@@ -19,7 +19,7 @@ import { STARTER, stepsToDial, stepsToWords, telUri, usable } from './dialSteps.
 import { msg, t, tm, tn } from './i18n.ts'
 
 // Choices for the category and member pickers: a category's color, a member's avatar.
-const categoryOptions = (categories: ContactCategory[]): PickOption[] => categories.map(c => ({ value: c.id, label: c.name, lead: c.color ? <PickSwatch color={c.color} /> : undefined }))
+const categoryOptions = (categories: ContactCategory[]): PickOption[] => categories.map(c => ({ value: c.id, label: contactCategoryLabel(c), lead: c.color ? <PickSwatch color={c.color} /> : undefined }))
 const memberOptions = (members: Member[]): PickOption[] => members.map(m => ({ value: m.id, label: m.name,
   lead: <Face m={m} className="member-avatar-sm" aria-hidden="true" /> }))
 
@@ -220,8 +220,15 @@ function MoreWays({ label, value, ways }: { label: string; value: string; ways: 
   </span>
 }
 
+function categoriesById(ids: string[] | undefined, categories: ContactCategory[]): string[] {
+  return (ids ?? []).flatMap(id => {
+    const category = categories.find(c => c.id === id)
+    return category ? [contactCategoryLabel(category)] : []
+  })
+}
+
 function ContactDetail({ contact, categories, members, canEdit, onClose, onEdit, onDelete }: { contact: Contact; categories: ContactCategory[]; members: Member[]; canEdit: boolean; onClose: () => void; onEdit: () => void; onDelete: () => void }) {
-  const categoryNames = (contact.categoryIds ?? []).map(id => categories.find(category => category.id === id)?.name).filter(Boolean)
+  const categoryNames = categoriesById(contact.categoryIds, categories)
   const memberNames = (contact.memberIds ?? []).map(id => members.find(member => member.id === id)?.name).filter(Boolean)
   return <Sheet title={contact.name} onClose={onClose} actions={canEdit ? <>
 
@@ -408,7 +415,7 @@ function FiltersSheet({ filters, categories, onChange, onClose }: { filters: Con
     <div className="field"><label htmlFor={`${id}-category`}>{t('Category')}</label><Choose hideLabel label={t('Category')} id={`${id}-category`} value={filters.category} onChange={next => set('category', next)} sheet
       options={[
         { value: 'all', label: t('All categories') },
-        ...categories.map(category => ({ value: category.id, label: category.name })),
+        ...categories.map(category => ({ value: category.id, label: contactCategoryLabel(category) })),
       ]} /></div>
     <p className="field-hint">{t('In the list: ★ Favorite · ✚ Emergency · ▣ On the wall')}</p>
   </Sheet>
@@ -477,7 +484,7 @@ export default function Contacts() {
     catch (error) { toast(errorText(error, t('Could not delete contact.')), true) }
   }
   const count = contacts.length
-  const categoryNames = new Map(categories.map(category => [category.id, category.name]))
+  const categoryNames = new Map(categories.map(category => [category.id, contactCategoryLabel(category)]))
   const activeFilters = activeContactFilters(filters)
   const summary = contactFilterSummary(filters, id => categoryNames.get(id))
   const addContact = () => { setSelectedId(null); setSheet('create') }

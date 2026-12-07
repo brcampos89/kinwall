@@ -25,7 +25,7 @@ import { ChipFace, Face } from './Face'
 import { ChevronDown, ChevronLeft, ChevronRight, MinusIcon, PlusIcon } from './icons.tsx'
 import { todayKeyInTz } from './date.ts'
 import { addDayKeys } from './library.ts'
-import { DAY, formatDate, intlLocale, msg, t, tm, tn } from './i18n.ts'
+import { DAY, formatDate, intlLocale, msg, t, tm, tn, tc } from './i18n.ts'
 import { hoursMinutes } from './reading.ts'
 import { csv, DEFAULT_YEAR_START, groups, kidTotals, onDay, schoolYearOf, schoolYears, weekOf, type LogGroup } from './school.ts'
 import PickField, { Choose } from './PickField.tsx'
@@ -167,7 +167,7 @@ export default function School() {
       <p>{who.parent ? t('Pick which kids are in school, and whether they’re homeschooled or go to a school.') : t('A grown-up can pick which kids are in school.')}</p>
       {who.parent && <button className="btn btn-primary" onClick={() => setSetup(true)}>{t('Set up School')}</button>}
     </div> : <>
-      <Segmented tabs idBase="school-tab" label={t('School views')} value={view} onChange={setView} options={[{ key: 'today', label: t('Today') }, { key: 'week', label: t('Week') }, { key: 'log', label: t('Time') }, ...(who.parent && data.kids.some(k => k.mode === 'enrolled') ? [{ key: 'grades' as const, label: t('Grades') }] : []), ...(who.parent ? [{ key: 'records' as const, label: t('Records') }] : [])]} />
+      <Segmented tabs idBase="school-tab" label={t('School views')} value={view} onChange={setView} options={[{ key: 'today', label: t('Today') }, { key: 'week', label: t('Week') }, { key: 'log', label: tc('school', 'Time') }, ...(who.parent && data.kids.some(k => k.mode === 'enrolled') ? [{ key: 'grades' as const, label: t('Grades') }] : []), ...(who.parent ? [{ key: 'records' as const, label: t('Records') }] : [])]} />
 
       {who.parent && data.waiting.length > 0 && <section className="outing-section school-waiting" aria-labelledby="school-waiting">
         <h2 id="school-waiting">{t('Waiting for a grown-up')} <small>({data.waiting.length})</small></h2>
@@ -356,7 +356,7 @@ function RecordBody({ k, r, subjects, print, onCard }: { k: SchoolKid; r: School
     {subjectRows.length > 0 && <div className="school-record-subjects">{subjectRows.map(b => { const sub = subject(b.subjectId)
       return <div key={b.subjectId ?? 'none'}>{meter(sub ? `${sub.emoji ?? ''} ${sub.name}`.trim() : t('No subject'), hoursMinutes(b.minutes), b.minutes / 60, sub?.goalHours, sub?.color)}</div> })}</div>}
     {r.byMonth.length > 0 && <table className="school-grades-table school-record-months">
-      <thead><tr><th scope="col">{t('Month')}</th><th scope="col">{t('Days')}</th><th scope="col">{t('Time')}</th></tr></thead>
+      <thead><tr><th scope="col">{t('Month')}</th><th scope="col">{t('Days')}</th><th scope="col">{tc('school', 'Time')}</th></tr></thead>
       <tbody>{r.byMonth.map(m => <tr key={m.month}><th scope="row">{monthName(m.month)}</th><td>{m.days}</td><td>{hoursMinutes(m.minutes)}</td></tr>)}</tbody>
     </table>}
     {!r.minutes && <p className="field-hint">{t('No school time logged this school year yet.')}</p>}
@@ -933,7 +933,7 @@ function SetupSheet({ subjects, kids, onClose }: { subjects: SchoolSubject[]; ki
                     { value: 'bus', label: t('The bus') },
                     ...members.filter(g => g.grownUp).map(g => ({ value: g.id, label: t('{name}: {verb}', { name: g.name, verb }) })),
                   ]} /></div>
-              {by && <div className="field"><label htmlFor={`${id}-${m.id}-${leg}-time`}>{t('At')}</label><input key={time} id={`${id}-${m.id}-${leg}-time`} type="time" defaultValue={time}
+              {by && <div className="field"><label htmlFor={`${id}-${m.id}-${leg}-time`}>{tc('school', 'At')}</label><input key={time} id={`${id}-${m.id}-${leg}-time`} type="time" defaultValue={time}
                 onBlur={e => { if ((e.target.value || null) !== (k[timeKey] ?? null)) void run(api.putSchoolKid(m.id, { mode: k.mode, [timeKey]: e.target.value || null })) }} /></div>}
             </div>
           })}

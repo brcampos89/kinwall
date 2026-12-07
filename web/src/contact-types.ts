@@ -7,6 +7,20 @@ import { intlLocale, msg, t, tc, tm } from './i18n.ts'
 export interface ContactMethod { label: string; value: string; menu?: DialStep[] }
 export interface ContactAddress { label: string; street: string; city: string; region: string; postalCode: string; country: string }
 export interface ContactCategory { id: string; name: string; color: string | null; sort: number; createdAt: string; updatedAt: string }
+// These are the built-in categories seeded by 0052_contacts.sql. Match both ID and name
+// so translated display labels do not override a renamed category or a family's own label.
+export const DEFAULT_CONTACT_CATEGORY_NAMES = [
+  msg('Emergency services'), msg('Medical'), msg('Veterinary'), msg('Childcare'), msg('Family'),
+  msg('Friends'), msg('Neighbors'), msg('School'), msg('Work'), msg('Home services'),
+  msg('Transportation'), msg('Organizations'), msg('Other'),
+]
+export const defaultContactCategoryId = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
+const seededCategoryNames = new Map(DEFAULT_CONTACT_CATEGORY_NAMES.map((name, i) => [defaultContactCategoryId(i + 1), name]))
+export function contactCategoryLabel({ id, name }: Pick<ContactCategory, 'id' | 'name'>): string {
+  const original = seededCategoryNames.get(id)
+  return original === name ? tm(original) : name
+}
+
 export interface Contact {
   id: string
   kind?: 'person' | 'service' | 'organization' | 'place'

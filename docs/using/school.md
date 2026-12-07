@@ -1,6 +1,7 @@
 # School
 
 **School** keeps track of what each kid learns, by subject: lessons at home, homework, reading practice, a museum visit. It works for kids who are homeschooled and for kids who go to a public or private school, side by side in the same family.
+In Brazilian Portuguese, **Escola** uses **Tempo de estudo**, **Notas** and **Registros** for time, grades and records; **Ida para a escola** and **Volta da escola** configure transportation.
 
 ![School on the wall iPad: Maya's school day with her bus, hours, pickup and teacher, and Leo's lessons for today](../screenshots/ipad-school.png)
 
