@@ -126,6 +126,15 @@ test('setLang: unsupported and inherited keys fall back to English without calli
   }
 })
 
+test('Português (Brasil) is selectable and formats dates as pt-BR', async () => {
+  assert.equal(pickLang({ family: 'pt' }), 'pt')
+  await setLang('pt')
+  assert.equal(t('Settings'), 'Configurações')
+  assert.equal(intlLocale('pt-PT'), 'pt-BR')
+  assert.match(formatDate(new Date(2026, 11, 6), { weekday: 'long' }), /domingo/)
+  await setLang('en')
+})
+
 test('every offered language other than English has a built-in loader', () => {
   // Don't call setLang with the real dictionaries here: node:test runs files in parallel and
   // the current language is module state shared across the suite.

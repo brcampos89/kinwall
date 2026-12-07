@@ -16,19 +16,21 @@
 // No packages: the server's tests import web helpers that call t(). English ships in the code;
 // other languages load on demand (setLang), so a wall in English never downloads German.
 // scripts/i18n-check.mjs keeps en.json in step with the t() calls and checks every translation.
-export type Lang = 'en' | 'de' | 'fr' | 'es'
+export type Lang = 'en' | 'de' | 'fr' | 'es' | 'pt'
 /** Each choice in its own language: what someone looks for when they can't read the rest. */
 export const LANGUAGES: { key: Lang; label: string }[] = [
   { key: 'en', label: 'English' },
   { key: 'de', label: 'Deutsch' },
   { key: 'fr', label: 'Français' },
   { key: 'es', label: 'Español' },
+  { key: 'pt', label: 'Português (Brasil)' }, // An endonym stays visible even before the dictionary loads.
 ]
 type Dict = Record<string, string>
 const LOADERS = new Map<Exclude<Lang, 'en'>, () => Promise<{ default: Dict }>>([
   ['de', () => import('./locales/de.json', { with: { type: 'json' } })],
   ['fr', () => import('./locales/fr.json', { with: { type: 'json' } })],
   ['es', () => import('./locales/es.json', { with: { type: 'json' } })],
+  ['pt', () => import('./locales/pt.json', { with: { type: 'json' } })],
 ])
 export const isLang = (v: unknown): v is Lang => LANGUAGES.some(l => l.key === v)
 export const languageName = (l: Lang) => LANGUAGES.find(x => x.key === l)!.label
@@ -63,8 +65,8 @@ export async function setLang(next: Lang, load = (l: Exclude<Lang, 'en'>) => LOA
   if (mine !== generation) return
   current = next
   dict = words
-  plurals = new Intl.PluralRules(next)
-  if (typeof document !== 'undefined') document.documentElement.lang = next
+  plurals = new Intl.PluralRules(intlLocale(undefined, next))
+  if (typeof document !== 'undefined') document.documentElement.lang = next === 'pt' ? 'pt-BR' : next
 }
 
 // The last language shown here, so the first paint (before the family loads) is already in it.
@@ -79,6 +81,7 @@ export function startLang(): Lang {
 /** For Intl formatters: the browser's own locale when it's this language (so en-GB and de-AT keep
  * their regional formats), else the language itself. */
 export function intlLocale(own = typeof navigator === 'undefined' ? undefined : navigator.language, of: Lang = current): string {
+  if (of === 'pt') return 'pt-BR'
   return own && own.toLowerCase().split('-')[0] === of ? own : of
 }
 
